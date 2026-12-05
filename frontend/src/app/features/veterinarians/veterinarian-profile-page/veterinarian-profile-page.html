@@ -1,0 +1,83 @@
+<section class="auth-section auth-section--top" aria-labelledby="vet-profile-heading">
+  <div class="container">
+    <div class="vet-profile-breadcrumb">
+      <a routerLink="/" fragment="veterinarians" class="vet-profile-back">
+        ← Back to Veterinary Directory
+      </a>
+    </div>
+
+    @if (isLoading()) {
+      <div class="vet-profile-state" role="status" aria-live="polite">
+        <h1 id="vet-profile-heading" class="vet-profile-state__title">
+          Loading veterinarian profile...
+        </h1>
+        <p class="vet-profile-state__copy">
+          Retrieving verified clinician details from the PawCare database.
+        </p>
+      </div>
+    } @else if (errorMessage(); as error) {
+      <div class="vet-profile-state vet-profile-state--error" role="alert">
+        <h1 id="vet-profile-heading" class="vet-profile-state__title">
+          Veterinarian profile unavailable
+        </h1>
+        <p class="vet-profile-state__copy">{{ error }}</p>
+        <div class="vet-profile-state__actions">
+          <button type="button" class="btn btn--secondary" (click)="retry()">Retry</button>
+          <a class="btn btn--primary" routerLink="/" fragment="veterinarians">
+            View All Veterinarians
+          </a>
+        </div>
+      </div>
+    } @else if (veterinarian(); as vet) {
+      <article class="vet-profile-card">
+        <div class="vet-profile-card__header">
+          <div class="vet-profile-card__identity">
+            <div class="vet-profile-card__avatar" aria-hidden="true">
+              <span>{{ vet.initials }}</span>
+            </div>
+            <div>
+              <span class="sample-badge">Verified Veterinarian</span>
+              <h1 id="vet-profile-heading" class="vet-profile-card__name">
+                {{ vet.fullName }}
+              </h1>
+              @if (vet.credentials) {
+                <p class="vet-profile-card__credentials">{{ vet.credentials }}</p>
+              }
+            </div>
+          </div>
+
+          <a
+            class="btn btn--primary"
+            routerLink="/appointments"
+            [queryParams]="{ vetId: vet.id }"
+          >
+            Book Appointment
+          </a>
+        </div>
+
+        @if (vet.specialty) {
+          <p class="vet-profile-card__specialty">{{ vet.specialty }}</p>
+        }
+
+        @if (vet.bio) {
+          <p class="vet-profile-card__bio">{{ vet.bio }}</p>
+        }
+
+        <dl class="vet-profile-card__details">
+          <div>
+            <dt>Experience</dt>
+            <dd>{{ vet.experience || 'Clinical team specialist' }}</dd>
+          </div>
+          <div>
+            <dt>Availability</dt>
+            <dd>{{ vet.availability || 'Contact clinic for hours' }}</dd>
+          </div>
+          <div>
+            <dt>Directory ID</dt>
+            <dd>#{{ vet.id }}</dd>
+          </div>
+        </dl>
+      </article>
+    }
+  </div>
+</section>

@@ -1,0 +1,196 @@
+<section class="auth-section auth-section--top" aria-labelledby="appointments-heading">
+  <div class="container">
+    <div class="portal-panel">
+      <div class="portal-panel__header">
+        <div>
+          <span class="section-eyebrow">Clinic Scheduling</span>
+          <h1 id="appointments-heading" class="portal-panel__title">Appointments</h1>
+          <p class="portal-panel__subtitle">
+            Schedule consultations with verified veterinarians and track upcoming visits.
+          </p>
+        </div>
+
+        <div class="portal-panel__actions">
+          <button type="button" class="btn btn--primary" (click)="toggleForm()">
+            {{ showForm() ? 'Hide Booking Form' : 'Book Appointment' }}
+          </button>
+          <a class="btn btn--secondary" routerLink="/account">Back to Dashboard</a>
+        </div>
+      </div>
+
+      @if (successMessage(); as message) {
+        <div class="auth-alert auth-alert--success" role="status">
+          {{ message }}
+        </div>
+      }
+
+      @if (loadError(); as error) {
+        <div class="auth-alert auth-alert--error portal-alert" role="alert">
+          <span>{{ error }}</span>
+          <button type="button" class="btn btn--secondary portal-btn-sm" (click)="loadData()">
+            Retry
+          </button>
+        </div>
+      }
+
+      @if (isLoading()) {
+        <div class="portal-state" role="status" aria-live="polite">
+          <h2 class="portal-state__title">Loading appointments...</h2>
+          <p class="portal-state__copy">Fetching your pets, clinic services, veterinarians, and schedule.</p>
+        </div>
+      } @else {
+        @if (showForm()) {
+          @if (pets().length === 0) {
+            <div class="portal-state portal-state--spaced">
+              <h2 class="portal-state__title">Add a pet before booking</h2>
+              <p class="portal-state__copy">
+                Appointments are linked to a registered companion profile. Add your pet first to
+                schedule a visit.
+              </p>
+              <a class="btn btn--primary" routerLink="/pets/add">Add Pet</a>
+            </div>
+          } @else {
+            <div class="portal-form-card">
+              <h2 class="portal-form-card__title">Schedule a Visit</h2>
+
+              @if (formError(); as error) {
+                <div class="auth-alert auth-alert--error" role="alert">
+                  {{ error }}
+                </div>
+              }
+
+              <form class="portal-form" [formGroup]="appointmentForm" (ngSubmit)="onSubmit()" novalidate>
+                <div class="portal-form__grid">
+                  <div class="form-field">
+                    <label for="appt-pet">Pet</label>
+                    <select id="appt-pet" formControlName="petId" [attr.aria-invalid]="hasError('petId')">
+                      @for (pet of pets(); track pet.id) {
+                        <option [ngValue]="pet.id">{{ pet.name }} ({{ pet.species }})</option>
+                      }
+                    </select>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="appt-service">Care Service</label>
+                    <select
+                      id="appt-service"
+                      formControlName="serviceId"
+                      [attr.aria-invalid]="hasError('serviceId')"
+                    >
+                      @for (service of services(); track service.id) {
+                        <option [ngValue]="service.id">
+                          {{ service.name }} ({{ service.durationMinutes }} min ·
+                          {{ service.price > 0 ? '$' + service.price : 'Included' }})
+                        </option>
+                      }
+                    </select>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="appt-vet">Veterinarian</label>
+                    <select id="appt-vet" formControlName="vetId" [attr.aria-invalid]="hasError('vetId')">
+                      @for (vet of veterinarians(); track vet.id) {
+                        <option [ngValue]="vet.id">
+                          {{ vet.fullName }}@if (vet.specialty) { — {{ vet.specialty }} }
+                        </option>
+                      }
+                    </select>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="appt-date">Date &amp; Time</label>
+                    <input
+                      id="appt-date"
+                      type="datetime-local"
+                      formControlName="appointmentDate"
+                      [attr.aria-invalid]="hasError('appointmentDate')"
+                    />
+                    @if (hasError('appointmentDate')) {
+                      <p class="field-error">Appointment date and time are required.</p>
+                    }
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="appt-notes">Visit Notes <span class="field-hint">(Optional)</span></label>
+                  <textarea
+                    id="appt-notes"
+                    rows="3"
+                    formControlName="notes"
+                    placeholder="Symptoms, vaccination requests, or questions for the veterinarian"
+                    [attr.aria-invalid]="hasError('notes')"
+                  ></textarea>
+                  @if (hasError('notes')) {
+                    <p class="field-error">Notes must be at most 500 characters.</p>
+                  }
+                </div>
+
+                <div>
+                  <button
+                    type="submit"
+                    class="btn btn--primary"
+                    [disabled]="isSubmitting() || services().length === 0 || veterinarians().length === 0"
+                  >
+                    {{ isSubmitting() ? 'Scheduling...' : 'Confirm Appointment' }}
+                  </button>
+                </div>
+              </form>
+            </div>
+          }
+        }
+
+        @if (appointments().length === 0) {
+          <div class="portal-state">
+            <h2 class="portal-state__title">No appointments scheduled yet</h2>
+            <p class="portal-state__copy">
+              Use the booking form above to reserve a consultation window with one of our verified
+              veterinarians.
+            </p>
+          </div>
+        } @else {
+          <div class="portal-grid">
+            @for (appt of appointments(); track appt.id) {
+              <article class="portal-card">
+                <div class="portal-card__top">
+                  <div>
+                    <h2 class="portal-card__title">{{ appt.petName }}</h2>
+                    <p class="portal-card__subtitle">{{ appt.serviceName }}</p>
+                  </div>
+                  <span class="sample-badge">{{ appt.status }}</span>
+                </div>
+
+                <dl class="portal-card__meta">
+                  <div>
+                    <dt>Veterinarian</dt>
+                    <dd>{{ appt.vetName }}</dd>
+                  </div>
+                  <div>
+                    <dt>Scheduled For</dt>
+                    <dd>{{ appt.appointmentDate | date: 'medium' }}</dd>
+                  </div>
+                </dl>
+
+                @if (appt.notes) {
+                  <p class="portal-card__notes">{{ appt.notes }}</p>
+                }
+
+                @if (appt.status === 'SCHEDULED') {
+                  <div class="portal-card__actions">
+                    <button
+                      type="button"
+                      class="btn btn--gold-outline portal-btn-sm"
+                      [disabled]="updatingId() === appt.id"
+                      (click)="cancelAppointment(appt)"
+                    >
+                      {{ updatingId() === appt.id ? 'Cancelling...' : 'Cancel Appointment' }}
+                    </button>
+                  </div>
+                }
+              </article>
+            }
+          </div>
+        }
+      }
+    </div>
+  </div>
+</section>

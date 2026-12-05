@@ -1,0 +1,84 @@
+<header class="navbar-wrapper">
+  <nav class="navbar container" aria-label="Primary Navigation">
+    <a class="brand" routerLink="/" fragment="home" (click)="closeMenu()">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="18" r="17" stroke="currentColor" stroke-width="1.5" />
+          <ellipse cx="12.5" cy="13.5" rx="2" ry="2.6" fill="currentColor" />
+          <ellipse cx="18" cy="11.5" rx="2" ry="2.7" fill="currentColor" />
+          <ellipse cx="23.5" cy="13.5" rx="2" ry="2.6" fill="currentColor" />
+          <path
+            d="M18 16.8C14.7 16.8 12.2 19.3 12.2 22.1C12.2 24.1 13.7 25.3 15.6 25.1C16.5 25 17.2 24.6 18 24.6C18.8 24.6 19.5 25 20.4 25.1C22.3 25.3 23.8 24.1 23.8 22.1C23.8 19.3 21.3 16.8 18 16.8Z"
+            fill="currentColor"
+          />
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span class="brand__name">PawCare</span>
+        <span class="brand__tagline">Pet Care Management</span>
+      </span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="primary-navigation-drawer"
+      aria-label="Toggle navigation menu"
+      (click)="toggleMenu()"
+    >
+      <span class="menu-toggle__bar"></span>
+      <span class="menu-toggle__bar"></span>
+      <span class="menu-toggle__bar"></span>
+    </button>
+
+    <div id="primary-navigation-drawer" class="navbar__panel" [class.is-open]="menuOpen()">
+      <ul class="nav-links">
+        @for (link of navLinks; track link.fragment) {
+          <li>
+            <a
+              class="nav-links__anchor"
+              routerLink="/"
+              [fragment]="link.fragment"
+              (click)="closeMenu()"
+            >
+              {{ link.label }}
+            </a>
+          </li>
+        }
+      </ul>
+
+      <div class="nav-actions">
+        @if (authService.isAuthenticated()) {
+          <a class="auth-link" routerLink="/account" (click)="closeMenu()">
+            My Pets
+          </a>
+          <a class="auth-link" routerLink="/appointments" (click)="closeMenu()">
+            Appointments
+          </a>
+          <a class="auth-link" routerLink="/records" (click)="closeMenu()">
+            Records
+          </a>
+          <button
+            type="button"
+            class="btn btn--primary nav-actions__register"
+            (click)="handleLogout()"
+          >
+            Sign Out
+          </button>
+        } @else {
+          <button type="button" class="auth-link" (click)="handleAuthClick('login')">
+            Login
+          </button>
+          <button
+            type="button"
+            class="btn btn--primary nav-actions__register"
+            (click)="handleAuthClick('register')"
+          >
+            Register
+          </button>
+        }
+      </div>
+    </div>
+  </nav>
+</header>

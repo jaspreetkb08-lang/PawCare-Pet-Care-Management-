@@ -1,0 +1,82 @@
+<section id="veterinarians" class="veterinarians">
+  <div class="container">
+    <div class="veterinarians__header">
+      <div class="section-header">
+        <span class="section-eyebrow">Veterinary Team</span>
+        <h2 class="section-title">Experienced care specialists you can trust</h2>
+        <p class="section-subtitle">
+          Select any verified PawCare veterinarian below to view their full profile and book an
+          appointment.
+        </p>
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <div class="vets-state" role="status" aria-live="polite">
+        <h3 class="vets-state__title">Loading veterinarian directory...</h3>
+        <p class="vets-state__copy">Fetching verified clinician profiles from the clinic database.</p>
+      </div>
+    } @else if (errorMessage(); as error) {
+      <div class="vets-state vets-state--error" role="alert">
+        <h3 class="vets-state__title">Could not load veterinarians</h3>
+        <p class="vets-state__copy">{{ error }}</p>
+        <button type="button" class="btn btn--secondary" (click)="loadVeterinarians()">
+          Retry
+        </button>
+      </div>
+    } @else if (veterinarians().length === 0) {
+      <div class="vets-state">
+        <h3 class="vets-state__title">No verified veterinarians listed yet</h3>
+        <p class="vets-state__copy">
+          There are currently no verified veterinarian profiles in the PawCare directory. Please
+          check back soon.
+        </p>
+      </div>
+    } @else {
+      <div class="veterinarians__grid">
+        @for (vet of veterinarians(); track vet.id) {
+          <a
+            class="vet-card vet-card--interactive"
+            [routerLink]="['/veterinarians', vet.id]"
+            [attr.aria-label]="'View profile for ' + vet.fullName"
+          >
+            <div class="vet-card__top">
+              <div class="vet-card__avatar" aria-hidden="true">
+                <span>{{ vet.initials }}</span>
+              </div>
+              <span class="sample-badge">Verified Vet</span>
+            </div>
+
+            <h3 class="vet-card__name">{{ vet.fullName }}</h3>
+            @if (vet.credentials) {
+              <p class="vet-card__credentials">{{ vet.credentials }}</p>
+            }
+            @if (vet.specialty) {
+              <p class="vet-card__specialty">{{ vet.specialty }}</p>
+            }
+            @if (vet.bio) {
+              <p class="vet-card__bio">{{ vet.bio }}</p>
+            }
+
+            <dl class="vet-card__meta">
+              @if (vet.experience) {
+                <div>
+                  <dt>Experience</dt>
+                  <dd>{{ vet.experience }}</dd>
+                </div>
+              }
+              @if (vet.availability) {
+                <div>
+                  <dt>Availability</dt>
+                  <dd>{{ vet.availability }}</dd>
+                </div>
+              }
+            </dl>
+
+            <span class="vet-card__cta">View Profile →</span>
+          </a>
+        }
+      </div>
+    }
+  </div>
+</section>

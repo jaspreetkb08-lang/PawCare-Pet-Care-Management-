@@ -1,0 +1,205 @@
+@use './app/features/auth/auth-shared';
+
+:root {
+  /* Brand Palette */
+  --color-burgundy: #45171b;
+  --color-burgundy-dark: #2f0e11;
+  --color-burgundy-soft: #5f252b;
+  --color-beige: #f5f0e8;
+  --color-beige-deep: #ebe2d4;
+  --color-cream: #fffdf9;
+  --color-gold: #b88c4a;
+  --color-gold-light: #d7b77e;
+  --color-gold-tint: rgba(184, 140, 74, 0.14);
+
+  /* Text & Neutrals */
+  --color-text-primary: #2a1819;
+  --color-text-secondary: #5e4b4d;
+  --color-text-muted: #7c696b;
+  --color-border: rgba(69, 23, 27, 0.11);
+  --color-border-strong: rgba(69, 23, 27, 0.2);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Elevation & Shape */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 10px 30px rgba(69, 23, 27, 0.06);
+  --shadow-card-hover: 0 18px 40px rgba(69, 23, 27, 0.1);
+  --shadow-button: 0 8px 20px rgba(69, 23, 27, 0.2);
+
+  /* Layout */
+  --container-max: 1200px;
+  --section-space: clamp(4rem, 7vw, 6.5rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-text-primary);
+  background-color: var(--color-cream);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  color: var(--color-burgundy);
+  line-height: 1.15;
+  margin-top: 0;
+  letter-spacing: -0.01em;
+}
+
+.container {
+  width: min(100% - 2.5rem, var(--container-max));
+  margin-inline: auto;
+}
+
+.section-header {
+  max-width: 680px;
+  margin-bottom: 3rem;
+
+  &--centered {
+    margin-inline: auto;
+    text-align: center;
+  }
+}
+
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+  margin-bottom: 0.75rem;
+
+  &::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background-color: var(--color-gold);
+  }
+}
+
+.section-header--centered .section-eyebrow::after {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background-color: var(--color-gold);
+}
+
+.section-title {
+  font-size: clamp(2.1rem, 3.8vw, 3rem);
+  font-weight: 600;
+  margin-bottom: 0.9rem;
+}
+
+.section-subtitle {
+  font-size: 1.02rem;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.65rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.94rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease,
+    border-color 0.2s ease, color 0.2s ease;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  &--primary {
+    background-color: var(--color-burgundy);
+    color: var(--color-cream);
+    box-shadow: var(--shadow-button);
+
+    &:hover {
+      background-color: var(--color-burgundy-dark);
+      transform: translateY(-2px);
+    }
+  }
+
+  &--secondary {
+    background-color: transparent;
+    color: var(--color-burgundy);
+    border-color: var(--color-border-strong);
+
+    &:hover {
+      background-color: var(--color-beige);
+      border-color: var(--color-burgundy);
+    }
+  }
+
+  &--gold-outline {
+    background-color: rgba(255, 253, 249, 0.85);
+    color: var(--color-burgundy);
+    border-color: rgba(184, 140, 74, 0.45);
+
+    &:hover {
+      background-color: var(--color-beige);
+      border-color: var(--color-gold);
+    }
+  }
+}
+
+.sample-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-burgundy);
+  background-color: var(--color-gold-tint);
+  border: 1px solid rgba(184, 140, 74, 0.35);
+}

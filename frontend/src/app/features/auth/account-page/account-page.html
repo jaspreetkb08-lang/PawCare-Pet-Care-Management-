@@ -1,0 +1,70 @@
+<section class="auth-section auth-section--top" aria-labelledby="account-heading">
+  <div class="container">
+    @if (authService.currentUser(); as user) {
+      <div class="account-card">
+        <div class="account-card__header">
+          <div>
+            <span class="section-eyebrow">Owner Dashboard</span>
+            <h1 id="account-heading" class="account-card__title">
+              Welcome, {{ user.fullName }}
+            </h1>
+            <p class="account-card__subtitle">
+              Manage your registered companion profiles and active PawCare session.
+            </p>
+          </div>
+          <span class="sample-badge">{{ user.role }}</span>
+        </div>
+
+        @if (statusMessage(); as status) {
+          <div class="auth-alert auth-alert--success" role="status">
+            {{ status }}
+          </div>
+        }
+
+        @if (errorMessage(); as error) {
+          <div class="auth-alert auth-alert--error" role="alert">
+            {{ error }}
+          </div>
+        }
+
+        <dl class="account-details">
+          <div class="account-details__item">
+            <dt>Full Name</dt>
+            <dd>{{ user.fullName }}</dd>
+          </div>
+          <div class="account-details__item">
+            <dt>Email Address</dt>
+            <dd>{{ user.email }}</dd>
+          </div>
+          <div class="account-details__item">
+            <dt>Phone</dt>
+            <dd>{{ user.phone || 'Not provided' }}</dd>
+          </div>
+          <div class="account-details__item">
+            <dt>Account ID</dt>
+            <dd>#{{ user.id }}</dd>
+          </div>
+        </dl>
+
+        <div class="account-card__actions">
+          <a class="btn btn--primary" routerLink="/appointments">Appointments</a>
+          <a class="btn btn--secondary" routerLink="/records">Medical Records</a>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            [disabled]="isRefreshing()"
+            (click)="refreshProfile()"
+          >
+            {{ isRefreshing() ? 'Verifying session...' : 'Verify Session (/auth/me)' }}
+          </button>
+          <a class="btn btn--secondary" routerLink="/">Back to Home</a>
+          <button type="button" class="btn btn--gold-outline" (click)="signOut()">
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+      <app-my-pets-section [openOnInit]="openAddPetOnInit()" />
+    }
+  </div>
+</section>

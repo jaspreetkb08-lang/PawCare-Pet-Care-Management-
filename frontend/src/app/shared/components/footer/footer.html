@@ -1,0 +1,70 @@
+<footer class="footer">
+  <div class="container footer__grid">
+    <div class="footer__brand-col">
+      <a class="footer-brand" routerLink="/" fragment="home">
+        <span class="footer-brand__name">PawCare</span>
+        <span class="footer-brand__sub">Pet Care Management System</span>
+      </a>
+      <p class="footer__description">
+        Compassionate veterinary care paired with organized appointment scheduling, digital
+        medical records, and reliable vaccination tracking.
+      </p>
+      <span class="footer__gold-rule" aria-hidden="true"></span>
+    </div>
+
+    <div class="footer__col">
+      <h3 class="footer__heading">Navigation</h3>
+      <ul class="footer__list">
+        @for (link of navLinks; track link.fragment) {
+          <li>
+            <a routerLink="/" [fragment]="link.fragment">{{ link.label }}</a>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="footer__col">
+      <h3 class="footer__heading">Care Services</h3>
+      <ul class="footer__list">
+        <li><a routerLink="/appointments">Veterinary Consultations</a></li>
+        <li><a routerLink="/appointments">Appointments</a></li>
+        <li><a routerLink="/records">Medical Records</a></li>
+        <li><a routerLink="/records" [queryParams]="{ type: 'VACCINATION' }">Vaccination Tracking</a></li>
+      </ul>
+    </div>
+
+    <div class="footer__col">
+      <div class="footer__heading-row">
+        <h3 class="footer__heading">Contact</h3>
+        @if (contact.isSample) {
+          <span class="footer__sample-tag">Sample Info</span>
+        }
+      </div>
+      <ul class="footer__contact-list">
+        <li>
+          <span class="contact-label">Clinic</span>
+          <span>{{ contact.address }}</span>
+        </li>
+        <li>
+          <span class="contact-label">Phone</span>
+          <span>{{ contact.phone }}</span>
+        </li>
+        <li>
+          <span class="contact-label">Email</span>
+          <a [href]="'mailto:' + contact.email">{{ contact.email }}</a>
+        </li>
+        <li>
+          <span class="contact-label">Hours</span>
+          <span>{{ contact.hours }}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer__bottom">
+    <div class="container footer__bottom-inner">
+      <p>&copy; {{ currentYear }} PawCare – Pet Care Management System. All rights reserved.</p>
+      <p class="footer__stack-note">Academic Software Engineering Project</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,204 @@
+.pets-panel {
+  margin-top: 2rem;
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  box-shadow: var(--shadow-soft);
+
+  &__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  &__title {
+    font-size: clamp(1.65rem, 2.8vw, 2.15rem);
+    margin-bottom: 0.25rem;
+  }
+
+  &__subtitle {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.94rem;
+  }
+}
+
+.pets-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.pets-retry {
+  padding: 0.45rem 1rem;
+  font-size: 0.82rem;
+}
+
+.pet-form-card {
+  background-color: var(--color-beige);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  margin-bottom: 1.75rem;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  &__title {
+    font-size: 1.45rem;
+    margin: 0;
+  }
+}
+
+.pet-form {
+  display: grid;
+  gap: 1rem;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1rem;
+  }
+
+  textarea {
+    width: 100%;
+    padding: 0.78rem 0.95rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-strong);
+    background-color: #ffffff;
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: 0.95rem;
+    resize: vertical;
+
+    &:focus {
+      outline: none;
+      border-color: var(--color-burgundy);
+      box-shadow: 0 0 0 3px rgba(69, 23, 27, 0.1);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+}
+
+.pets-state {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  background-color: var(--color-beige);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+
+  &__title {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    color: var(--color-burgundy);
+    margin: 0 0 0.45rem;
+  }
+
+  &__copy {
+    margin: 0 auto 1.25rem;
+    max-width: 480px;
+    color: var(--color-text-secondary);
+    font-size: 0.92rem;
+  }
+}
+
+.pets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+.pet-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  padding: 1.4rem;
+  background-color: var(--color-beige);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  &__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  &__name {
+    font-size: 1.45rem;
+    margin: 0 0 0.15rem;
+  }
+
+  &__species {
+    margin: 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-gold);
+  }
+
+  &__meta {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+    margin: 0;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+
+    dt {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-text-muted);
+    }
+
+    dd {
+      margin: 0.15rem 0 0;
+      font-weight: 600;
+      color: var(--color-burgundy);
+      font-size: 0.92rem;
+    }
+  }
+
+  &__notes {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--color-text-secondary);
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: auto;
+  }
+
+  &__confirm-text {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-burgundy);
+    margin-right: auto;
+  }
+}
+
+.pet-btn-sm {
+  padding: 0.5rem 1rem;
+  font-size: 0.83rem;
+}

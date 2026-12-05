@@ -1,0 +1,265 @@
+<section class="pets-panel" aria-labelledby="my-pets-heading">
+  <div class="pets-panel__header">
+    <div>
+      <span class="section-eyebrow">Companion Profiles</span>
+      <h2 id="my-pets-heading" class="pets-panel__title">My Pets</h2>
+      <p class="pets-panel__subtitle">
+        Manage your registered companions stored in PawCare.
+      </p>
+    </div>
+
+    @if (!showForm()) {
+      <button type="button" class="btn btn--primary" (click)="openCreateForm()">
+        Add Pet
+      </button>
+    }
+  </div>
+
+  @if (successMessage(); as message) {
+    <div class="auth-alert auth-alert--success" role="status">
+      {{ message }}
+    </div>
+  }
+
+  @if (loadError(); as error) {
+    <div class="auth-alert auth-alert--error pets-alert" role="alert">
+      <span>{{ error }}</span>
+      <button type="button" class="btn btn--secondary pets-retry" (click)="loadPets()">
+        Retry
+      </button>
+    </div>
+  }
+
+  @if (showForm()) {
+    <div class="pet-form-card">
+      <div class="pet-form-card__header">
+        <h3 class="pet-form-card__title">
+          {{ isEditing() ? 'Edit Pet Profile' : 'Add a New Pet' }}
+        </h3>
+        <button type="button" class="btn btn--secondary" (click)="cancelForm()">
+          Cancel
+        </button>
+      </div>
+
+      @if (formError(); as error) {
+        <div class="auth-alert auth-alert--error" role="alert">
+          {{ error }}
+        </div>
+      }
+
+      <form class="pet-form" [formGroup]="petForm" (ngSubmit)="onSubmit()" novalidate>
+        <div class="pet-form__grid">
+          <div class="form-field">
+            <label for="pet-name">Pet Name</label>
+            <input
+              id="pet-name"
+              type="text"
+              formControlName="name"
+              placeholder="e.g., Milo"
+              [attr.aria-invalid]="hasError('name')"
+            />
+            @if (hasError('name')) {
+              <p class="field-error">
+                @if (petForm.controls.name.hasError('required')) {
+                  Pet name is required.
+                } @else {
+                  Pet name must be at most 100 characters.
+                }
+              </p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="pet-species">Species</label>
+            <input
+              id="pet-species"
+              type="text"
+              list="pawcare-species-options"
+              formControlName="species"
+              placeholder="e.g., Dog, Cat, Rabbit"
+              [attr.aria-invalid]="hasError('species')"
+            />
+            <datalist id="pawcare-species-options">
+              <option value="Dog"></option>
+              <option value="Cat"></option>
+              <option value="Bird"></option>
+              <option value="Rabbit"></option>
+            </datalist>
+            @if (hasError('species')) {
+              <p class="field-error">
+                @if (petForm.controls.species.hasError('required')) {
+                  Species is required.
+                } @else {
+                  Species must be at most 60 characters.
+                }
+              </p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="pet-breed">Breed <span class="field-hint">(Optional)</span></label>
+            <input
+              id="pet-breed"
+              type="text"
+              formControlName="breed"
+              placeholder="e.g., Golden Retriever"
+              [attr.aria-invalid]="hasError('breed')"
+            />
+            @if (hasError('breed')) {
+              <p class="field-error">Breed must be at most 100 characters.</p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="pet-age">Age (Years) <span class="field-hint">(Optional)</span></label>
+            <input
+              id="pet-age"
+              type="number"
+              min="0"
+              max="60"
+              step="1"
+              formControlName="ageYears"
+              placeholder="e.g., 3"
+              [attr.aria-invalid]="hasError('ageYears')"
+            />
+            @if (hasError('ageYears')) {
+              <p class="field-error">Enter a whole age between 0 and 60 years.</p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="pet-weight">Weight (kg) <span class="field-hint">(Optional)</span></label>
+            <input
+              id="pet-weight"
+              type="number"
+              min="0.1"
+              max="999.99"
+              step="0.1"
+              formControlName="weightKg"
+              placeholder="e.g., 12.5"
+              [attr.aria-invalid]="hasError('weightKg')"
+            />
+            @if (hasError('weightKg')) {
+              <p class="field-error">Weight must be between 0.1 and 999.99 kg.</p>
+            }
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="pet-notes">Medical Notes <span class="field-hint">(Optional)</span></label>
+          <textarea
+            id="pet-notes"
+            rows="3"
+            formControlName="medicalNotes"
+            placeholder="Allergies, medications, dietary preferences, or wellness notes"
+            [attr.aria-invalid]="hasError('medicalNotes')"
+          ></textarea>
+          @if (hasError('medicalNotes')) {
+            <p class="field-error">Medical notes must be at most 500 characters.</p>
+          }
+        </div>
+
+        <div class="pet-form__actions">
+          <button type="submit" class="btn btn--primary" [disabled]="isSaving()">
+            @if (isSaving()) {
+              {{ isEditing() ? 'Saving changes...' : 'Adding pet...' }}
+            } @else {
+              {{ isEditing() ? 'Save Changes' : 'Save Pet' }}
+            }
+          </button>
+          <button type="button" class="btn btn--secondary" (click)="cancelForm()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="pets-state" role="status" aria-live="polite">
+      <p class="pets-state__title">Loading your pets...</p>
+      <p class="pets-state__copy">Fetching registered companions from the PawCare database.</p>
+    </div>
+  } @else if (pets().length === 0 && !loadError()) {
+    <div class="pets-state">
+      <h3 class="pets-state__title">No pets registered yet</h3>
+      <p class="pets-state__copy">
+        Add your first pet profile to keep breed, age, weight, and medical notes ready for clinic
+        visits.
+      </p>
+      @if (!showForm()) {
+        <button type="button" class="btn btn--primary" (click)="openCreateForm()">
+          Add Your First Pet
+        </button>
+      }
+    </div>
+  } @else if (pets().length > 0) {
+    <div class="pets-grid">
+      @for (pet of pets(); track pet.id) {
+        <article class="pet-card">
+          <div class="pet-card__top">
+            <div>
+              <h3 class="pet-card__name">{{ pet.name }}</h3>
+              <p class="pet-card__species">
+                {{ pet.species }}@if (pet.breed) { · {{ pet.breed }} }
+              </p>
+            </div>
+            <span class="sample-badge">#{{ pet.id }}</span>
+          </div>
+
+          <dl class="pet-card__meta">
+            <div>
+              <dt>Age</dt>
+              <dd>{{ pet.ageYears !== null ? pet.ageYears + ' yrs' : 'Not set' }}</dd>
+            </div>
+            <div>
+              <dt>Weight</dt>
+              <dd>{{ pet.weightKg !== null ? pet.weightKg + ' kg' : 'Not set' }}</dd>
+            </div>
+          </dl>
+
+          @if (pet.medicalNotes) {
+            <p class="pet-card__notes">{{ pet.medicalNotes }}</p>
+          }
+
+          <div class="pet-card__actions">
+            @if (confirmDeleteId() === pet.id) {
+              <span class="pet-card__confirm-text">Delete {{ pet.name }}?</span>
+              <button
+                type="button"
+                class="btn btn--primary pet-btn-sm"
+                [disabled]="deletingPetId() === pet.id"
+                (click)="confirmDelete(pet)"
+              >
+                {{ deletingPetId() === pet.id ? 'Deleting...' : 'Confirm Delete' }}
+              </button>
+              <button
+                type="button"
+                class="btn btn--secondary pet-btn-sm"
+                [disabled]="deletingPetId() === pet.id"
+                (click)="cancelDelete()"
+              >
+                Keep
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="btn btn--secondary pet-btn-sm"
+                (click)="openEditForm(pet)"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                class="btn btn--gold-outline pet-btn-sm"
+                (click)="requestDelete(pet.id)"
+              >
+                Delete
+              </button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

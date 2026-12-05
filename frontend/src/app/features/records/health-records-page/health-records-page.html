@@ -1,0 +1,213 @@
+<section class="auth-section auth-section--top" aria-labelledby="records-heading">
+  <div class="container">
+    <div class="portal-panel">
+      <div class="portal-panel__header">
+        <div>
+          <span class="section-eyebrow">Medical &amp; Vaccine History</span>
+          <h1 id="records-heading" class="portal-panel__title">Health Records &amp; Vaccinations</h1>
+          <p class="portal-panel__subtitle">
+            Review clinical notes, treatments, and upcoming vaccination booster dates.
+          </p>
+        </div>
+
+        <div class="portal-panel__actions">
+          <button type="button" class="btn btn--primary" (click)="toggleForm()">
+            {{ showForm() ? 'Cancel' : 'Add Health Record' }}
+          </button>
+          <a class="btn btn--secondary" routerLink="/account">Back to Dashboard</a>
+        </div>
+      </div>
+
+      @if (successMessage(); as message) {
+        <div class="auth-alert auth-alert--success" role="status">
+          {{ message }}
+        </div>
+      }
+
+      @if (loadError(); as error) {
+        <div class="auth-alert auth-alert--error portal-alert" role="alert">
+          <span>{{ error }}</span>
+          <button type="button" class="btn btn--secondary portal-btn-sm" (click)="loadData()">
+            Retry
+          </button>
+        </div>
+      }
+
+      @if (isLoading()) {
+        <div class="portal-state" role="status" aria-live="polite">
+          <h2 class="portal-state__title">Loading health records...</h2>
+          <p class="portal-state__copy">Fetching vaccination timelines and medical notes from MySQL.</p>
+        </div>
+      } @else {
+        @if (showForm()) {
+          @if (pets().length === 0) {
+            <div class="portal-state portal-state--spaced">
+              <h2 class="portal-state__title">Add a pet first</h2>
+              <p class="portal-state__copy">
+                Health and vaccination records belong to a registered pet profile.
+              </p>
+              <a class="btn btn--primary" routerLink="/pets/add">Add Pet</a>
+            </div>
+          } @else {
+            <div class="portal-form-card">
+              <h2 class="portal-form-card__title">Log Health or Vaccination Record</h2>
+
+              @if (formError(); as error) {
+                <div class="auth-alert auth-alert--error" role="alert">
+                  {{ error }}
+                </div>
+              }
+
+              <form class="portal-form" [formGroup]="recordForm" (ngSubmit)="onSubmit()" novalidate>
+                <div class="portal-form__grid">
+                  <div class="form-field">
+                    <label for="rec-pet">Pet</label>
+                    <select id="rec-pet" formControlName="petId" [attr.aria-invalid]="hasError('petId')">
+                      @for (pet of pets(); track pet.id) {
+                        <option [ngValue]="pet.id">{{ pet.name }} ({{ pet.species }})</option>
+                      }
+                    </select>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="rec-type">Record Type</label>
+                    <select id="rec-type" formControlName="recordType">
+                      <option value="VACCINATION">Vaccination</option>
+                      <option value="CONSULTATION">Consultation</option>
+                      <option value="TREATMENT">Treatment</option>
+                    </select>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="rec-vet">Veterinarian <span class="field-hint">(Optional)</span></label>
+                    <select id="rec-vet" formControlName="vetId">
+                      <option [ngValue]="null">Not specified</option>
+                      @for (vet of veterinarians(); track vet.id) {
+                        <option [ngValue]="vet.id">{{ vet.fullName }}</option>
+                      }
+                    </select>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="rec-title">Title</label>
+                    <input
+                      id="rec-title"
+                      type="text"
+                      formControlName="title"
+                      placeholder="e.g., Rabies Booster"
+                      [attr.aria-invalid]="hasError('title')"
+                    />
+                    @if (hasError('title')) {
+                      <p class="field-error">Title is required (max 150 characters).</p>
+                    }
+                  </div>
+
+                  <div class="form-field">
+                    <label for="rec-date">Record Date</label>
+                    <input
+                      id="rec-date"
+                      type="date"
+                      formControlName="recordDate"
+                      [attr.aria-invalid]="hasError('recordDate')"
+                    />
+                    @if (hasError('recordDate')) {
+                      <p class="field-error">Record date is required.</p>
+                    }
+                  </div>
+
+                  <div class="form-field">
+                    <label for="rec-due">Next Due Date <span class="field-hint">(Optional)</span></label>
+                    <input id="rec-due" type="date" formControlName="nextDueDate" />
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="rec-desc">Description</label>
+                  <textarea
+                    id="rec-desc"
+                    rows="3"
+                    formControlName="description"
+                    placeholder="Vaccine batch, clinical findings, or dosage details"
+                    [attr.aria-invalid]="hasError('description')"
+                  ></textarea>
+                  @if (hasError('description')) {
+                    <p class="field-error">Description is required (max 600 characters).</p>
+                  }
+                </div>
+
+                <div>
+                  <button type="submit" class="btn btn--primary" [disabled]="isSubmitting()">
+                    {{ isSubmitting() ? 'Saving record...' : 'Save Record' }}
+                  </button>
+                </div>
+              </form>
+            </div>
+          }
+        }
+
+        @if (pets().length > 0) {
+          <div class="portal-filters">
+            <div class="form-field">
+              <label for="filter-pet">Filter by Pet</label>
+              <select id="filter-pet" [value]="selectedPetFilter()" (change)="onPetFilterChange($event)">
+                <option value="ALL">All Pets</option>
+                @for (pet of pets(); track pet.id) {
+                  <option [value]="pet.id">{{ pet.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="filter-type">Filter by Type</label>
+              <select id="filter-type" [value]="selectedTypeFilter()" (change)="onTypeFilterChange($event)">
+                <option value="ALL">All Types</option>
+                <option value="VACCINATION">Vaccinations</option>
+                <option value="CONSULTATION">Consultations</option>
+                <option value="TREATMENT">Treatments</option>
+              </select>
+            </div>
+          </div>
+        }
+
+        @if (filteredRecords().length === 0) {
+          <div class="portal-state">
+            <h2 class="portal-state__title">No health records found</h2>
+            <p class="portal-state__copy">
+              Add a vaccination or consultation record to start building your pet’s digital health
+              timeline.
+            </p>
+          </div>
+        } @else {
+          <div class="portal-grid">
+            @for (rec of filteredRecords(); track rec.id) {
+              <article class="portal-card">
+                <div class="portal-card__top">
+                  <div>
+                    <h2 class="portal-card__title">{{ rec.title }}</h2>
+                    <p class="portal-card__subtitle">
+                      {{ rec.petName }}@if (rec.vetName) { · {{ rec.vetName }} }
+                    </p>
+                  </div>
+                  <span class="sample-badge">{{ rec.recordType }}</span>
+                </div>
+
+                <dl class="portal-card__meta">
+                  <div>
+                    <dt>Record Date</dt>
+                    <dd>{{ rec.recordDate | date: 'mediumDate' }}</dd>
+                  </div>
+                  <div>
+                    <dt>Next Due</dt>
+                    <dd>{{ rec.nextDueDate ? (rec.nextDueDate | date: 'mediumDate') : 'None' }}</dd>
+                  </div>
+                </dl>
+
+                <p class="portal-card__notes">{{ rec.description }}</p>
+              </article>
+            }
+          </div>
+        }
+      }
+    </div>
+  </div>
+</section>

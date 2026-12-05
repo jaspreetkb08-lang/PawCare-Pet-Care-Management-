@@ -1,0 +1,38 @@
+<section id="about" class="workflow">
+  <div class="container">
+    <div class="workflow__intro">
+      <div class="section-header">
+        <span class="section-eyebrow">About PawCare &amp; How It Works</span>
+        <h2 class="section-title">A calm, structured approach to lifelong pet wellness</h2>
+        <p class="section-subtitle">
+          Built as a unified pet care management platform, PawCare replaces scattered paper cards
+          and missed reminders with four clear steps for owners and clinics alike.
+        </p>
+      </div>
+
+      <div class="workflow__philosophy">
+        <p class="workflow__quote">
+          “Preventive care thrives when clinical records, timely appointments, and vaccination
+          schedules stay clear for every caregiver.”
+        </p>
+      </div>
+    </div>
+
+    <div id="how-it-works" class="workflow__steps">
+      @for (step of steps; track step.stepNumber) {
+        <a
+          class="step-card step-card--interactive"
+          [routerLink]="getStepRoute(step.stepNumber)"
+          [queryParams]="getStepQueryParams(step.stepNumber)"
+        >
+          <div class="step-card__top">
+            <span class="step-card__number">{{ step.stepNumber }}</span>
+            <span class="step-card__rule" aria-hidden="true"></span>
+          </div>
+          <h3 class="step-card__title">{{ step.title }}</h3>
+          <p class="step-card__description">{{ step.description }}</p>
+        </a>
+      }
+    </div>
+  </div>
+</section>

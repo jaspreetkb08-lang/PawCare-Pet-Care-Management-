@@ -1,0 +1,31 @@
+# Maven build output
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Packaged artifacts
+*.jar
+*.war
+*.ear
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-secrets.properties
+application-secrets.yml
+
+# Logs
+*.log
+
+# IDEs
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# OS
+.DS_Store
