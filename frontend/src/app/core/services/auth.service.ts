@@ -95,7 +95,7 @@ export class AuthService {
     }
 
     if (error.status === 0) {
-      return 'Unable to reach the PawCare server. Please ensure the backend is running on http://localhost:8080.';
+      return 'Unable to reach the PawCare server. Please check your connection and try again.';
     }
 
     const body = error.error as ApiErrorResponse | string | null | undefined;
